@@ -1,4 +1,4 @@
-import { Request, Response, redirect, session, sql } from "@elements/app";
+import { Request, Response, redirect, session, db } from "@elements/app";
 import html, { DemoLogin, DEMO_PASSWORD } from "./template";
 
 export default function route(req: Request, res: Response) {
@@ -8,11 +8,11 @@ export default function route(req: Request, res: Response) {
   }
 
   // The seeded hosts, so a visitor can sign in without signing up.
-  let demo = sql<DemoLogin>(`
+  let demo = db.query<DemoLogin>`
     select email as id, name, email, headline, timeZone from users
      where email like '%@slotnook.dev'
      order by name
-  `).all();
+  `.all();
 
   return new html({ demo, password: DEMO_PASSWORD });
 }

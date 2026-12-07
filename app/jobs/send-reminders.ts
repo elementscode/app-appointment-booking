@@ -1,4 +1,4 @@
-import { Job, sql } from "@elements/app";
+import { Job, db } from "@elements/app";
 import { BookingEmailJob } from "#app/jobs/booking-email";
 
 /**
@@ -8,7 +8,7 @@ import { BookingEmailJob } from "#app/jobs/booking-email";
  */
 export class SendRemindersJob extends Job {
   run() {
-    let due = sql<{ id: string; remind: boolean }>(`
+    let due = db.query<{ id: string; remind: boolean }>`
       update bookings
          set reminderSentAt = now()
        where status = 'confirmed'
@@ -16,7 +16,7 @@ export class SendRemindersJob extends Job {
          and startsAt > now()
          and startsAt <= now() + interval '24 hours'
       returning id, createdAt < startsAt - interval '24 hours' as remind
-    `).all();
+    `.all();
 
     for (let b of due) {
       if (b.remind) {

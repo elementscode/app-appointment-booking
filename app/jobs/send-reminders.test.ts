@@ -1,19 +1,19 @@
-import { test, assert, equal, sql } from "@elements/app";
+import { test, assert, equal, db } from "@elements/app";
 import { makeHost } from "#app/shared/lib/fixtures";
 import { SendRemindersJob } from "./send-reminders";
 
 function insertBooking(userId: string, typeId: string, startsIn: string, createdAgo: string): string {
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     insert into bookings (userId, meetingTypeId, guestName, guestEmail, startsAt, endsAt, createdAt)
          values (${userId}, ${typeId}, 'Guest', 'guest@example.com',
                  now() + ${startsIn}::interval, now() + ${startsIn}::interval + interval '1 hour',
                  now() - ${createdAgo}::interval)
       returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 }
 
 function reminded(id: string): boolean {
-  return sql<{ sent: boolean }>(`select reminderSentAt is not null as sent from bookings where id = ${id}`).firstOrThrow().sent;
+  return db.query<{ sent: boolean }>`select reminderSentAt is not null as sent from bookings where id = ${id}`.firstOrThrow().sent;
 }
 
 test("send reminders", () => {
@@ -34,7 +34,7 @@ test("send reminders", () => {
   test("skips cancelled bookings", () => {
     let { host, type } = makeHost("remind-cancelled");
     let id = insertBooking(host.id, type.id, "20 hours", "3 days");
-    sql(`update bookings set status = 'cancelled' where id = ${id}`);
+    db.query`update bookings set status = 'cancelled' where id = ${id}`;
 
     new SendRemindersJob({}).run();
     assert(!reminded(id));

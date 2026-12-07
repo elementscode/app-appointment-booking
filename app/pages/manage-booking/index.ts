@@ -1,4 +1,4 @@
-import { Request, Response, sql } from "@elements/app";
+import { Request, Response, db } from "@elements/app";
 import {
   Host,
   MeetingType,
@@ -10,8 +10,8 @@ import html, { Mode } from "./template";
 
 export default function route(req: Request, res: Response) {
   let booking = loadBookingByToken(req.params.token);
-  let host = sql<Host>(`select id, name, slug, headline, timeZone from users where id = ${booking.userId}`).firstOrThrow("host missing");
-  let type = sql<MeetingType>(`select * from meetingTypes where id = ${booking.meetingTypeId}`).firstOrThrow("meeting type missing");
+  let host = db.query<Host>`select id, name, slug, headline, timeZone from users where id = ${booking.userId}`.firstOrThrow("host missing");
+  let type = db.query<MeetingType>`select * from meetingTypes where id = ${booking.meetingTypeId}`.firstOrThrow("meeting type missing");
 
   let listener = slotChanges.listen({ filter: (c) => c.userId === host.id });
   let slots = loadOpenSlots(type.id, booking.id);

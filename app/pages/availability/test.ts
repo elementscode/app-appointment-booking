@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, session, ValidationError } from "@elements/app";
+import { test, assert, equal, session, ValidationError, db } from "@elements/app";
 import { makeHost, dateIn } from "#app/shared/lib/fixtures";
 import { saveHours, saveOverride, removeOverride, loadWeek } from "./template";
 
@@ -17,7 +17,7 @@ test("availability", () => {
     let reloaded = loadWeek(host.id);
     equal(reloaded.filter((d) => d.on).map((d) => d.label), ["Tuesday"]);
     equal(reloaded.find((d) => d.weekday === 2)?.windows.map((w) => `${w.start}-${w.end}`), ["08:00-10:00", "13:00-15:30"]);
-    equal(sql<{ timeZone: string }>(`select timeZone from users where id = ${host.id}`).firstOrThrow().timeZone, "Europe/Paris");
+    equal(db.query<{ timeZone: string }>`select timeZone from users where id = ${host.id}`.firstOrThrow().timeZone, "Europe/Paris");
   });
 
   test("overlapping hours are rejected", () => {

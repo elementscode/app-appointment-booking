@@ -1,5 +1,5 @@
 import "./style.css";
-import { session, sql, ValidationError } from "@elements/app";
+import { session, ValidationError, db } from "@elements/app";
 import { Badge } from "@elements/ui/badge";
 import { Button } from "@elements/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@elements/ui/card";
@@ -41,9 +41,9 @@ const DURATION_OPTIONS = DURATIONS.map((d) => ({ value: d.id, label: formatDurat
 const BUFFER_OPTIONS = BUFFERS.map((b) => ({ value: b.id, label: b.minutes ? `${b.minutes} min` : "None" }));
 
 export function loadMeetingTypes(userId: string): MeetingType[] {
-  return sql<MeetingType>(`
+  return db.query<MeetingType>`
     select * from meetingTypes where userId = ${userId} order by active desc, durationMinutes, name
-  `).all();
+  `.all();
 }
 
 /** @rpc */
@@ -71,9 +71,9 @@ export function saveMeetingType(form: MeetingTypeForm): MeetingType[] {
     errors.buffer = ["Between 0 and 240 minutes"];
   }
 
-  let clash = !sql(`
+  let clash = !db.query`
     select 1 from meetingTypes where userId = ${userId} and slug = ${slug} and id is distinct from ${form.id || null}::uuid
-  `).empty();
+  `.empty();
 
   if (clash) {
     errors.slug = ["You already have a meeting type at this link"];
@@ -84,17 +84,17 @@ export function saveMeetingType(form: MeetingTypeForm): MeetingType[] {
   }
 
   if (form.id) {
-    sql(`
+    db.query`
       update meetingTypes
          set name = ${name}, slug = ${slug}, description = ${form.description.trim()},
              durationMinutes = ${duration}, bufferMinutes = ${buffer}, active = ${form.active}
        where id = ${form.id} and userId = ${userId}
-    `);
+    `;
   } else {
-    sql(`
+    db.query`
       insert into meetingTypes (userId, name, slug, description, durationMinutes, bufferMinutes, active)
            values (${userId}, ${name}, ${slug}, ${form.description.trim()}, ${duration}, ${buffer}, ${form.active})
-    `);
+    `;
   }
 
   notifyHoursChanged(userId);

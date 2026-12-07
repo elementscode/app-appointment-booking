@@ -1,5 +1,5 @@
 import "./style.css";
-import { session, sql, tx, ValidationError } from "@elements/app";
+import { session, ValidationError, db } from "@elements/app";
 import { Alert } from "@elements/ui/alert";
 import { Button } from "@elements/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@elements/ui/card";
@@ -62,9 +62,9 @@ function newWindow(start: string, end: string): HoursWindow {
 }
 
 export function loadWeek(userId: string): DayHours[] {
-  let rules = sql<{ weekday: number; startTime: string; endTime: string }>(`
+  let rules = db.query<{ weekday: number; startTime: string; endTime: string }>`
     select weekday, startTime::text, endTime::text from availabilityRules where userId = ${userId} order by startTime
-  `).all();
+  `.all();
 
   return WEEKDAYS.map((weekday) => {
     let windows = rules
@@ -76,13 +76,13 @@ export function loadWeek(userId: string): DayHours[] {
 }
 
 export function loadOverrides(userId: string): Override[] {
-  return sql<Override>(`
+  return db.query<Override>`
     select id, date::text, startTime::text, endTime::text
       from dateOverrides
      where userId = ${userId}
        and date >= (now() at time zone (select timeZone from users where id = ${userId}))::date
      order by date, startTime nulls first
-  `).all();
+  `.all();
 }
 
 function checkWindow(start: string, end: string): string {
@@ -122,19 +122,19 @@ export function saveHours(timeZone: string, week: DayHours[]) {
     }
   }
 
-  tx(() => {
-    sql(`update users set timeZone = ${timeZone} where id = ${userId}`);
-    sql(`delete from availabilityRules where userId = ${userId}`);
+  db.tx(() => {
+    db.query`update users set timeZone = ${timeZone} where id = ${userId}`;
+    db.query`delete from availabilityRules where userId = ${userId}`;
     for (let day of week) {
       if (!day.on) {
         continue;
       }
 
       for (let w of day.windows) {
-        sql(`
+        db.query`
           insert into availabilityRules (userId, weekday, startTime, endTime)
                values (${userId}, ${day.weekday}, ${w.start}::time, ${w.end}::time)
-        `);
+        `;
       }
     }
   });
@@ -156,12 +156,12 @@ export function saveOverride(form: OverrideForm): Override[] {
     }
   }
 
-  tx(() => {
-    sql(`delete from dateOverrides where userId = ${userId} and date = ${form.date}::date`);
-    sql(`
+  db.tx(() => {
+    db.query`delete from dateOverrides where userId = ${userId} and date = ${form.date}::date`;
+    db.query`
       insert into dateOverrides (userId, date, startTime, endTime)
            values (${userId}, ${form.date}::date, ${form.allDay ? null : form.start}::time, ${form.allDay ? null : form.end}::time)
-    `);
+    `;
   });
 
   notifyHoursChanged(userId);
@@ -172,7 +172,7 @@ export function saveOverride(form: OverrideForm): Override[] {
 /** @rpc */
 export function removeOverride(date: string): Override[] {
   let userId = session.getOrThrow("userId");
-  sql(`delete from dateOverrides where userId = ${userId} and date = ${date}::date`);
+  db.query`delete from dateOverrides where userId = ${userId} and date = ${date}::date`;
   notifyHoursChanged(userId);
 
   return loadOverrides(userId);

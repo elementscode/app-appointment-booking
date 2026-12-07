@@ -1,4 +1,4 @@
-import { Channel, sql, tx, session, NotFoundError, ValidationError, ForbiddenError } from "@elements/app";
+import { Channel, session, NotFoundError, ValidationError, ForbiddenError, db } from "@elements/app";
 import { BookingEmailJob, BookingEmailKind } from "#app/jobs/booking-email";
 import { isTimeZone } from "#app/shared/lib/time";
 
@@ -64,10 +64,10 @@ export const SLOT_WINDOW_DAYS = 60;
 export const slotChanges = new Channel<SlotChange>("slot-changes");
 
 export function loadOpenSlots(meetingTypeId: string, ignoreBookingId: string | null = null): Date[] {
-  return sql<{ startsAt: Date }>(`
+  return db.query<{ startsAt: Date }>`
     select startsAt
       from openSlots(${meetingTypeId}::uuid, now(), now() + make_interval(days => ${SLOT_WINDOW_DAYS}), ${ignoreBookingId}::uuid)
-  `).all().map((r) => r.startsAt);
+  `.all().map((r) => r.startsAt);
 }
 
 /**
@@ -77,16 +77,16 @@ export function loadOpenSlots(meetingTypeId: string, ignoreBookingId: string | n
 /** @rpc */
 export function fetchOpenSlots(meetingTypeId: string, rescheduleToken: string = ""): Date[] {
   let ignore = rescheduleToken
-    ? sql<{ id: string }>(`select id from bookings where token = ${rescheduleToken}`).first()?.id ?? null
+    ? db.query<{ id: string }>`select id from bookings where token = ${rescheduleToken}`.first()?.id ?? null
     : null;
 
   return loadOpenSlots(meetingTypeId, ignore);
 }
 
 export function loadHostBySlug(slug: string): Host {
-  let host = sql<Host>(`
+  let host = db.query<Host>`
     select id, name, slug, headline, timeZone from users where slug = ${slug.toLowerCase()}
-  `).first();
+  `.first();
 
   if (!host) {
     throw new NotFoundError("no one here by that name");
@@ -96,9 +96,9 @@ export function loadHostBySlug(slug: string): Host {
 }
 
 export function loadMeetingType(hostId: string, slug: string): MeetingType {
-  let type = sql<MeetingType>(`
+  let type = db.query<MeetingType>`
     select * from meetingTypes where userId = ${hostId} and slug = ${slug.toLowerCase()} and active
-  `).first();
+  `.first();
 
   if (!type) {
     throw new NotFoundError("that meeting type is not available");
@@ -108,7 +108,7 @@ export function loadMeetingType(hostId: string, slug: string): MeetingType {
 }
 
 export function loadBookingByToken(token: string): Booking {
-  let booking = sql<Booking>(`select * from bookings where token = ${token}`).first();
+  let booking = db.query<Booking>`select * from bookings where token = ${token}`.first();
   if (!booking) {
     throw new NotFoundError("that booking link is not valid");
   }
@@ -125,13 +125,13 @@ function isEmail(value: string): boolean {
  * locked so two guests racing for the same time cannot both pass.
  */
 function claimSlot(type: MeetingType, startsAt: Date, ignoreBookingId: string | null) {
-  sql(`select id from users where id = ${type.userId} for update`);
+  db.query`select id from users where id = ${type.userId} for update`;
 
-  let open = !sql(`
+  let open = !db.query`
     select 1
       from openSlots(${type.id}::uuid, ${startsAt}::timestamptz, ${startsAt}::timestamptz + interval '1 second', ${ignoreBookingId}::uuid)
      where startsAt = ${startsAt}::timestamptz
-  `).empty();
+  `.empty();
 
   if (!open) {
     throw new ValidationError("That time was just taken. Please pick another.");
@@ -163,20 +163,20 @@ export function bookSlot(form: BookingForm): { token: string } {
 
   let guestTimeZone = isTimeZone(form.guestTimeZone) ? form.guestTimeZone : "UTC";
 
-  let type = sql<MeetingType>(`select * from meetingTypes where id = ${form.meetingTypeId} and active`).first();
+  let type = db.query<MeetingType>`select * from meetingTypes where id = ${form.meetingTypeId} and active`.first();
   if (!type) {
     throw new NotFoundError("that meeting type is not available");
   }
 
-  let booking = tx(() => {
+  let booking = db.tx(() => {
     claimSlot(type, form.startsAt, null);
 
-    let b = sql<Booking>(`
+    let b = db.query<Booking>`
       insert into bookings (userId, meetingTypeId, guestName, guestEmail, guestNote, guestTimeZone, startsAt, endsAt, bufferMinutes)
            values (${type.userId}, ${type.id}, ${guestName}, ${guestEmail}, ${guestNote}, ${guestTimeZone},
                    ${form.startsAt}::timestamptz, ${form.startsAt}::timestamptz + make_interval(mins => ${type.durationMinutes}), ${type.bufferMinutes})
         returning *
-    `).firstOrThrow("insert returned no row");
+    `.firstOrThrow("insert returned no row");
 
     new BookingEmailJob({ bookingId: b.id, kind: "confirmed" }).schedule();
 
@@ -193,12 +193,12 @@ function cancel(booking: Booking, kind: BookingEmailKind) {
     return;
   }
 
-  tx(() => {
-    sql(`
+  db.tx(() => {
+    db.query`
       update bookings
          set status = 'cancelled', cancelledAt = now(), sequence = sequence + 1
        where id = ${booking.id}
-    `);
+    `;
 
     new BookingEmailJob({ bookingId: booking.id, kind }).schedule();
   });
@@ -211,12 +211,12 @@ function move(booking: Booking, startsAt: Date): Booking {
     throw new ValidationError("This booking was cancelled.");
   }
 
-  let type = sql<MeetingType>(`select * from meetingTypes where id = ${booking.meetingTypeId}`).firstOrThrow("meeting type missing");
+  let type = db.query<MeetingType>`select * from meetingTypes where id = ${booking.meetingTypeId}`.firstOrThrow("meeting type missing");
 
-  let moved = tx(() => {
+  let moved = db.tx(() => {
     claimSlot({ ...type, active: true }, startsAt, booking.id);
 
-    let b = sql<Booking>(`
+    let b = db.query<Booking>`
       update bookings
          set startsAt = ${startsAt}::timestamptz,
              endsAt = ${startsAt}::timestamptz + make_interval(mins => ${type.durationMinutes}),
@@ -224,7 +224,7 @@ function move(booking: Booking, startsAt: Date): Booking {
              reminderSentAt = null
        where id = ${booking.id}
       returning *
-    `).firstOrThrow("update returned no row");
+    `.firstOrThrow("update returned no row");
 
     new BookingEmailJob({ bookingId: b.id, kind: "rescheduled" }).schedule();
 
@@ -249,7 +249,7 @@ export function guestReschedule(token: string, startsAt: Date) {
 
 function ownBooking(id: string): Booking {
   let userId = session.getOrThrow("userId");
-  let booking = sql<Booking>(`select * from bookings where id = ${id}`).first();
+  let booking = db.query<Booking>`select * from bookings where id = ${id}`.first();
   if (!booking) {
     throw new NotFoundError("booking not found");
   }

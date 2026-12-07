@@ -1,6 +1,6 @@
 import "./style.css";
 import type { Listener } from "@elements/app";
-import { session, sql } from "@elements/app";
+import { session, db } from "@elements/app";
 import { Alert } from "@elements/ui/alert";
 import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
 import { Badge } from "@elements/ui/badge";
@@ -41,7 +41,7 @@ interface BookingsView {
 }
 
 export function loadHostBookings(hostId: string): HostBooking[] {
-  return sql<HostBooking>(`
+  return db.query<HostBooking>`
     select b.id, b.startsAt, b.endsAt, b.status, b.guestName, b.guestEmail, b.guestNote,
            b.guestTimeZone, b.createdAt, m.name as meetingName
       from bookings b
@@ -49,7 +49,7 @@ export function loadHostBookings(hostId: string): HostBooking[] {
      where b.userId = ${hostId}
        and b.startsAt > now() - interval '90 days'
      order by b.startsAt
-  `).all();
+  `.all();
 }
 
 /** @rpc */

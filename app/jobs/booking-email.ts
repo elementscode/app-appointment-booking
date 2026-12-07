@@ -1,4 +1,4 @@
-import { Job, email, sql, getAppUrl, File } from "@elements/app";
+import { Job, email, getAppUrl, File, db } from "@elements/app";
 import BookingUpdateEmail from "#app/emails/booking-update";
 import { buildIcs } from "#app/shared/lib/ics";
 import { formatWhen, formatDuration, zoneName, zoneAbbr } from "#app/shared/lib/time";
@@ -85,7 +85,7 @@ export class BookingEmailJob extends Job<BookingEmailJobFields> {
 
   run() {
     let { bookingId, kind } = this.fields;
-    let b = sql<BookingEmailRow>(`
+    let b = db.query<BookingEmailRow>`
       select b.id, b.token, b.sequence, b.startsAt, b.endsAt,
              b.guestName, b.guestEmail, b.guestNote, b.guestTimeZone,
              m.name as meetingName, m.slug as meetingSlug, m.durationMinutes,
@@ -94,7 +94,7 @@ export class BookingEmailJob extends Job<BookingEmailJobFields> {
         join meetingTypes m on m.id = b.meetingTypeId
         join users u on u.id = b.userId
        where b.id = ${bookingId}
-    `).first();
+    `.first();
 
     if (!b) {
       return;

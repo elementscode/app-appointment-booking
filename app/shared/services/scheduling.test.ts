@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, session, ValidationError, ForbiddenError } from "@elements/app";
+import { test, assert, equal, session, ValidationError, ForbiddenError, db } from "@elements/app";
 import { makeHost, at, dateIn, slotsOn } from "#app/shared/lib/fixtures";
 import { bookSlot, guestCancel, guestReschedule, hostCancel, hostReschedule, fetchOpenSlots } from "./scheduling";
 
@@ -26,14 +26,14 @@ test("open slots", () => {
 
   test("an unavailable override closes the day", () => {
     let { host, type } = makeHost("off");
-    sql(`insert into dateOverrides (userId, date) values (${host.id}, ${dateIn("UTC", 2)}::date)`);
+    db.query`insert into dateOverrides (userId, date) values (${host.id}, ${dateIn("UTC", 2)}::date)`;
     equal(slotsOn(type.id, "UTC", 2).length, 0);
     assert(slotsOn(type.id, "UTC", 3).length > 0, "the next day is still open");
   });
 
   test("custom override hours replace the weekly hours", () => {
     let { host, type } = makeHost("late");
-    sql(`insert into dateOverrides (userId, date, startTime, endTime) values (${host.id}, ${dateIn("UTC", 2)}::date, '18:00', '20:00')`);
+    db.query`insert into dateOverrides (userId, date, startTime, endTime) values (${host.id}, ${dateIn("UTC", 2)}::date, '18:00', '20:00')`;
     equal(times(slotsOn(type.id, "UTC", 2), "UTC"), ["18:00", "19:00"]);
   });
 
@@ -46,7 +46,7 @@ test("open slots", () => {
 
   test("a hidden meeting type has no slots", () => {
     let { type } = makeHost("hidden");
-    sql(`update meetingTypes set active = false where id = ${type.id}`);
+    db.query`update meetingTypes set active = false where id = ${type.id}`;
     equal(fetchOpenSlots(type.id).length, 0);
   });
 });
@@ -55,7 +55,7 @@ test("booking", () => {
   test("creates a confirmed booking and trims the note", () => {
     let { type } = makeHost("book");
     let { token } = bookSlot(guest(type.id, at("UTC", 2, "10:00")));
-    let b = sql<{ status: string; guestNote: string; guestTimeZone: string }>(`select * from bookings where token = ${token}`).firstOrThrow();
+    let b = db.query<{ status: string; guestNote: string; guestTimeZone: string }>`select * from bookings where token = ${token}`.firstOrThrow();
     equal(b.status, "confirmed");
     equal(b.guestNote, "hello");
     equal(b.guestTimeZone, "America/New_York");
@@ -110,7 +110,7 @@ test("guest changes", () => {
     assert(!slotsOn(type.id, "UTC", 2).some((d) => d.getTime() === startsAt.getTime()));
 
     guestCancel(token);
-    equal(sql<{ status: string }>(`select status from bookings where token = ${token}`).firstOrThrow().status, "cancelled");
+    equal(db.query<{ status: string }>`select status from bookings where token = ${token}`.firstOrThrow().status, "cancelled");
     assert(slotsOn(type.id, "UTC", 2).some((d) => d.getTime() === startsAt.getTime()), "slot is open again");
   });
 
@@ -120,7 +120,7 @@ test("guest changes", () => {
     let next = at("UTC", 3, "14:00");
     guestReschedule(token, next);
 
-    let b = sql<{ startsAt: Date; endsAt: Date; sequence: number }>(`select * from bookings where token = ${token}`).firstOrThrow();
+    let b = db.query<{ startsAt: Date; endsAt: Date; sequence: number }>`select * from bookings where token = ${token}`.firstOrThrow();
     equal(b.startsAt.getTime(), next.getTime());
     equal(b.endsAt.getTime() - b.startsAt.getTime(), 60 * 60_000);
     equal(b.sequence, 1);
@@ -139,21 +139,21 @@ test("host changes", () => {
   test("a host can cancel and reschedule their own bookings", () => {
     let { host, type } = makeHost("hmine");
     let { token } = bookSlot(guest(type.id, at("UTC", 2, "10:00")));
-    let id = sql<{ id: string }>(`select id from bookings where token = ${token}`).firstOrThrow().id;
+    let id = db.query<{ id: string }>`select id from bookings where token = ${token}`.firstOrThrow().id;
     session.login({ userId: host.id, userName: "Host", userSlug: host.slug });
 
     hostReschedule(id, at("UTC", 2, "15:00"));
-    equal(sql<{ startsAt: Date }>(`select startsAt from bookings where id = ${id}`).firstOrThrow().startsAt.getTime(), at("UTC", 2, "15:00").getTime());
+    equal(db.query<{ startsAt: Date }>`select startsAt from bookings where id = ${id}`.firstOrThrow().startsAt.getTime(), at("UTC", 2, "15:00").getTime());
 
     hostCancel(id);
-    equal(sql<{ status: string }>(`select status from bookings where id = ${id}`).firstOrThrow().status, "cancelled");
+    equal(db.query<{ status: string }>`select status from bookings where id = ${id}`.firstOrThrow().status, "cancelled");
   });
 
   test("a host cannot touch another host's booking", () => {
     let { type } = makeHost("theirs");
     let other = makeHost("intruder").host;
     let { token } = bookSlot(guest(type.id, at("UTC", 2, "10:00")));
-    let id = sql<{ id: string }>(`select id from bookings where token = ${token}`).firstOrThrow().id;
+    let id = db.query<{ id: string }>`select id from bookings where token = ${token}`.firstOrThrow().id;
     session.login({ userId: other.id, userName: "Intruder", userSlug: other.slug });
 
     let threw = false;
