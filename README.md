@@ -1,12 +1,10 @@
 ![Appointment booking with calendar invites, built by Claude Code on Elements: a public booking page for a strategy session with a month calendar and the open times for one day, shown in the guest's own time zone.](https://elements.dev/demos/01a0f40a-56f5-7ef5-b1d1-beeab4e2ca36/poster?v=f36f514fb859)
 
-# Appointment booking with calendar invites, built by Claude Code on Elements
+# Build your own appointment booking app
 
-> Slotnook is a full-stack app built with Claude Code on Elements.
+This repo is an finished appointment booking app, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
 
-Meeting types, weekly hours and date overrides, booking pages shown in each guest's own time zone, and emailed calendar invites with reminders, reschedule and cancel.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0f40a-56f5-7ef5-b1d1-beeab4e2ca36) has the prompt that built this app.
+Meeting types, weekly hours and date overrides, booking pages shown in each guest's own time zone, and emailed calendar invites with reminders, reschedule and cancel. The [demo page](https://elements.dev/demos/01a0f40a-56f5-7ef5-b1d1-beeab4e2ca36) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
