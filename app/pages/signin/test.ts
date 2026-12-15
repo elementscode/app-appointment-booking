@@ -6,9 +6,9 @@ test("signin page", () => {
   test("the demo password signs a demo host in", () => {
     db.query`
       insert into users (email, passwordHash, name, slug)
-           values ('demo@slotnook.dev', crypt(${DEMO_PASSWORD}, genSalt('bf', 4)), 'Demo Host', 'demo')
+           values ('demo@example.com', crypt(${DEMO_PASSWORD}, genSalt('bf', 4)), 'Demo Host', 'demo')
     `;
-    signin("demo@slotnook.dev", DEMO_PASSWORD);
+    signin("demo@example.com", DEMO_PASSWORD);
     equal(session.get("userName"), "Demo Host");
   });
 });

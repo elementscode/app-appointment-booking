@@ -3,7 +3,7 @@ import { buildIcs } from "./ics";
 
 test("ics", () => {
   let base = {
-    uid: "abc@slotnook",
+    uid: "abc@appointment-booking",
     sequence: 2,
     method: "REQUEST" as const,
     startsAt: new Date("2026-10-01T16:00:00Z"),
@@ -12,7 +12,7 @@ test("ics", () => {
     description: "Note: bring the deck, please; thanks",
     url: "http://localhost:4000/booking/t",
     organizerName: "Maya Chen",
-    organizerEmail: "maya@slotnook.dev",
+    organizerEmail: "maya@example.com",
     attendeeName: "Priya Nair",
     attendeeEmail: "priya@example.com",
   };
@@ -29,7 +29,7 @@ test("ics", () => {
 
   test("a cancellation keeps the uid", () => {
     let ics = buildIcs({ ...base, method: "CANCEL" });
-    assert(ics.includes("METHOD:CANCEL") && ics.includes("STATUS:CANCELLED") && ics.includes("UID:abc@slotnook"), ics);
+    assert(ics.includes("METHOD:CANCEL") && ics.includes("STATUS:CANCELLED") && ics.includes("UID:abc@appointment-booking"), ics);
   });
 
   test("long lines fold at 75 octets", () => {

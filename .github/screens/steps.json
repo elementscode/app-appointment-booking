@@ -1,18 +1,17 @@
 {
-  "base": "http://localhost:4147",
-  "out": "/Users/cmather/elements/projects/demos/_shots/appointment-booking",
-  "debugPort": 9447,
+  "base": "http://localhost:4000",
+  "out": ".github/screens",
   "steps": [
     {
       "goto": "/signin"
     },
     {
       "type": "input[name=email]",
-      "text": "maya@slotnook.dev"
+      "text": "maya@example.com"
     },
     {
       "type": "input[name=password]",
-      "text": "slotnook-demo"
+      "text": "demo"
     },
     {
       "click": "button[type=submit]"

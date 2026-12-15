@@ -61,7 +61,7 @@ export function buildIcs(e: IcsEvent): string {
   let lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//slotnook//booking//EN",
+    "PRODID:-//appointment-booking//booking//EN",
     "CALSCALE:GREGORIAN",
     `METHOD:${e.method}`,
     "BEGIN:VEVENT",

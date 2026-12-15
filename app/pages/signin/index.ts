@@ -10,7 +10,7 @@ export default function route(req: Request, res: Response) {
   // The seeded hosts, so a visitor can sign in without signing up.
   let demo = db.query<DemoLogin>`
     select email as id, name, email, headline, timeZone from users
-     where email like '%@slotnook.dev'
+     where email like '%@example.com'
      order by name
   `.all();
 

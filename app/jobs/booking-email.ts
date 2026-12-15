@@ -105,7 +105,7 @@ export class BookingEmailJob extends Job<BookingEmailJobFields> {
     let tz = b.guestTimeZone;
 
     let ics = buildIcs({
-      uid: `${b.id}@slotnook`,
+      uid: `${b.id}@appointment-booking`,
       sequence: b.sequence,
       method: cancelled ? "CANCEL" : "REQUEST",
       startsAt: b.startsAt,

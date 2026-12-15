@@ -11,7 +11,7 @@ import { signin } from "#app/shared/services/auth";
 import { PublicLayout } from "#app/shared/templates/public-layout";
 import { zoneName } from "#app/shared/lib/time";
 
-export const DEMO_PASSWORD = "slotnook-demo";
+export const DEMO_PASSWORD = "demo";
 
 export interface DemoLogin {
   id: string;

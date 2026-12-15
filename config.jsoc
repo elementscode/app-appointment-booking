@@ -47,7 +47,7 @@
 
   email: {
     live: env<boolean>("EMAIL_LIVE", false),
-    from: "Appointment Booking <bookings@slotnook.dev>",
+    from: "Appointment Booking <bookings@example.com>",
     host: env("SMTP_HOST"),
     port: env<number>("SMTP_PORT", 587),
     user: env("SMTP_USER"),

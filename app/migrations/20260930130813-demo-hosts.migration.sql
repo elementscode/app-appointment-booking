@@ -1,8 +1,8 @@
 -- demo hosts for local work
 
 insert into users (email, passwordHash, name, slug, headline, timeZone) values
-  ('maya@slotnook.dev', crypt('slotnook-demo', genSalt('bf', 12)), 'Maya Chen', 'maya', 'Product strategy for early-stage teams', 'America/Los_Angeles'),
-  ('jonas@slotnook.dev', crypt('slotnook-demo', genSalt('bf', 12)), 'Jonas Weber', 'jonas', 'Growth and pricing for B2B software', 'Europe/Berlin');
+  ('maya@example.com', crypt('demo', genSalt('bf', 12)), 'Maya Chen', 'maya', 'Product strategy for early-stage teams', 'America/Los_Angeles'),
+  ('jonas@example.com', crypt('demo', genSalt('bf', 12)), 'Jonas Weber', 'jonas', 'Growth and pricing for B2B software', 'Europe/Berlin');
 
 insert into meetingTypes (userId, slug, name, description, durationMinutes, bufferMinutes)
   select u.id, t.slug, t.name, t.description, t.durationMinutes, t.bufferMinutes
