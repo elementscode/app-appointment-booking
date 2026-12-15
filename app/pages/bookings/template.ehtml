@@ -126,7 +126,7 @@ function statusLabel(b: HostBooking): string {
   private view: BookingsView = { tab: "upcoming", error: "", seen: [] },
 ) oninit={() => listener.on("notify", () => onChange(live, view))}>
   <head>
-    <title>Bookings · slotnook</title>
+    <title>Bookings · Appointment Booking</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

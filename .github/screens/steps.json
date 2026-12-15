@@ -1,0 +1,49 @@
+{
+  "base": "http://localhost:4147",
+  "out": "/Users/cmather/elements/projects/demos/_shots/appointment-booking",
+  "debugPort": 9447,
+  "steps": [
+    {
+      "goto": "/signin"
+    },
+    {
+      "type": "input[name=email]",
+      "text": "maya@slotnook.dev"
+    },
+    {
+      "type": "input[name=password]",
+      "text": "slotnook-demo"
+    },
+    {
+      "click": "button[type=submit]"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "shot": "bookings",
+      "settle": 1500
+    },
+    {
+      "goto": "/meeting-types"
+    },
+    {
+      "shot": "meeting-types",
+      "settle": 1500
+    },
+    {
+      "goto": "/maya"
+    },
+    {
+      "shot": "host-page",
+      "settle": 2000
+    },
+    {
+      "goto": "/maya/strategy"
+    },
+    {
+      "shot": "booking-page",
+      "settle": 2000
+    }
+  ]
+}

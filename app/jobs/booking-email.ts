@@ -111,7 +111,7 @@ export class BookingEmailJob extends Job<BookingEmailJobFields> {
       startsAt: b.startsAt,
       endsAt: b.endsAt,
       summary: `${b.meetingName} with ${b.hostName}`,
-      description: b.guestNote ? `Note: ${b.guestNote}` : `Booked with slotnook.`,
+      description: b.guestNote ? `Note: ${b.guestNote}` : `Booked with Appointment Booking.`,
       url: `${getAppUrl()}/booking/${b.token}`,
       organizerName: b.hostName,
       organizerEmail: b.hostEmail,

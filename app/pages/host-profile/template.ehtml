@@ -14,7 +14,7 @@ export function initials(name: string): string {
 
 <html lang="en" class="page-host-profile" (host: Host, types: MeetingType[])>
   <head>
-    <title>Book time with {host.name} · slotnook</title>
+    <title>Book time with {host.name} · Appointment Booking</title>
     <meta name="description" content={`Pick a time to meet with ${host.name}. ${host.headline}`}>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

@@ -1,0 +1,86 @@
+{
+  "app": "slotnook",
+  "slug": "appointment-booking",
+  "name": "Appointment Booking",
+  "kind": "appointment booking app",
+  "lede": "An open source appointment booking app for consultants and other people who sell their time, with meeting types, weekly hours, booking pages in each guest's own time zone and emailed calendar invites. You customize the appointment booking app with your AI agent as your business changes.",
+  "features": [
+    {
+      "title": "Meeting types",
+      "text": "Create meeting types with a length, a buffer and a description. Each meeting type gets its own booking link, and a host can hide one without deleting it."
+    },
+    {
+      "title": "Weekly hours",
+      "text": "Set the hours for each day of the week in the host's time zone. A guest only sees times inside those hours."
+    },
+    {
+      "title": "Date overrides",
+      "text": "Close a single date or give it different hours than the weekly schedule."
+    },
+    {
+      "title": "Booking pages",
+      "text": "A guest picks a day and a time on the host's page and sees every time in a time zone the guest chooses. A time another guest has just taken disappears from the page."
+    },
+    {
+      "title": "Calendar invites",
+      "text": "The guest receives an email with a calendar file attached when a booking is confirmed, moved or cancelled."
+    },
+    {
+      "title": "Reschedule and cancel",
+      "text": "A guest moves or cancels a booking from the link in the email. The host does the same from the bookings page."
+    }
+  ],
+  "shots": [
+    {
+      "key": "bookings",
+      "label": "Bookings",
+      "text": "The host's upcoming bookings by day. Each booking shows the guest, the meeting type, the time in the guest's zone and buttons to reschedule or cancel."
+    },
+    {
+      "key": "meeting-types",
+      "label": "Meeting types",
+      "text": "The host's meeting types with their length, buffer, description and booking link."
+    },
+    {
+      "key": "host-page",
+      "label": "Host page",
+      "text": "The public page a guest opens first, with the host's name and one card for each meeting type."
+    },
+    {
+      "key": "booking-page",
+      "label": "Booking page",
+      "text": "A month calendar of open days and the open times for the selected day, shown in the guest's time zone."
+    }
+  ],
+  "requests": [
+    "Add a Zoom link to each booking, and put the link in the confirmation email.",
+    "Let a host require a deposit through Stripe before a booking is confirmed.",
+    "Send the guest a text message reminder one hour before the meeting."
+  ],
+  "parts": [
+    {
+      "title": "Channels",
+      "text": "A channel tells every open booking page and bookings page when a host's calendar changes, so a taken time leaves the picker."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The booking page calls server functions to read open times, book, reschedule and cancel."
+    },
+    {
+      "title": "Jobs and cron",
+      "text": "A background job sends each invite email, and a cron line every five minutes sends a reminder for each booking starting within a day."
+    },
+    {
+      "title": "Email",
+      "text": "The confirmation, new time, cancellation and reminder emails, each with a calendar file attached."
+    },
+    {
+      "title": "Sign-in and sessions",
+      "text": "Hosts sign in to manage their meeting types, hours and bookings."
+    },
+    {
+      "title": "Migrations",
+      "text": "SQL files define the tables, the function that computes open times and the sample hosts and bookings."
+    }
+  ]
+}

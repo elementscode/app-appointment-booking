@@ -52,8 +52,8 @@ function useDemo(form: SigninForm, login: DemoLogin, password: string) {
   private form: SigninForm = { email: "", password: "", error: "", busy: false },
 )>
   <head>
-    <title>Sign in · slotnook</title>
-    <meta name="description" content="Sign in to manage your slotnook booking pages.">
+    <title>Sign in · Appointment Booking</title>
+    <meta name="description" content="Sign in to manage your booking pages.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

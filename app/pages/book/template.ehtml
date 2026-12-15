@@ -81,7 +81,7 @@ function onBook(form: GuestForm, pick: Pick, type: MeetingType) {
   },
 )>
   <head>
-    <title>{type.name} with {host.name} · slotnook</title>
+    <title>{type.name} with {host.name} · Appointment Booking</title>
     <meta name="description" content={`Book a ${type.name.toLowerCase()} with ${host.name}.`}>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

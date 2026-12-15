@@ -36,7 +36,7 @@ function onConfirm(booking: Booking, pick: Pick, state: { busy: boolean }) {
   private state: { busy: boolean } = { busy: false },
 )>
   <head>
-    <title>Reschedule {booking.guestName} · slotnook</title>
+    <title>Reschedule {booking.guestName} · Appointment Booking</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

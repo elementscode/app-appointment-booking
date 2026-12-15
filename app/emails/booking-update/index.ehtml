@@ -22,7 +22,7 @@ import "./style.css";
 )>
   <body class="email booking-update">
     <div class="email-wrap">
-      <p class="brand">slotnook</p>
+      <p class="brand">Appointment Booking</p>
       <h1>{heading}</h1>
       <p>{intro}</p>
 
@@ -59,7 +59,7 @@ import "./style.css";
       </p>
 
       <div class="email-footer">
-        <p>Sent by slotnook on behalf of {hostName}. The calendar invite is attached.</p>
+        <p>Sent by Appointment Booking on behalf of {hostName}. The calendar invite is attached.</p>
       </div>
     </div>
   </body>

@@ -78,7 +78,7 @@ function onReschedule(booking: Booking, state: ManageState, pick: Pick) {
   private pick: Pick = { startsAt: null, timeZone: booking.guestTimeZone, notice: "" },
 )>
   <head>
-    <title>Your booking with {host.name} · slotnook</title>
+    <title>Your booking with {host.name} · Appointment Booking</title>
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

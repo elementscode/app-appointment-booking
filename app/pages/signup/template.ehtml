@@ -48,8 +48,8 @@ function onSubmit(state: SignupState) {
   },
 ) oninit={() => onInit(state)}>
   <head>
-    <title>Create your booking page · slotnook</title>
-    <meta name="description" content="Create a slotnook host account and share your booking page.">
+    <title>Create your booking page · Appointment Booking</title>
+    <meta name="description" content="Create a host account and share your booking page.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

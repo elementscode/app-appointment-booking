@@ -1,89 +1,33 @@
-![Appointment booking with calendar invites, built by Claude Code on Elements: a public booking page for a strategy session with a month calendar and the open times for one day, shown in the guest's own time zone.](https://elements.dev/demos/01a0f40a-56f5-7ef5-b1d1-beeab4e2ca36/poster?v=f36f514fb859)
+![Appointment Booking: The host's upcoming bookings by day. Each booking shows the guest, the meeting type, the time in the guest's zone and buttons to reschedule or cancel.](.github/appointment-booking.png)
 
-# Build your own appointment booking app
+# Appointment Booking
 
-This repo is an finished appointment booking app, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
+An open source appointment booking app for consultants and other people who sell their time, with meeting types, weekly hours, booking pages in each guest's own time zone and emailed calendar invites. Use the appointment booking app as it is, or ask an AI agent such as Claude Code for each change your business needs.
 
-Meeting types, weekly hours and date overrides, booking pages shown in each guest's own time zone, and emailed calendar invites with reminders, reschedule and cancel. The [demo page](https://elements.dev/demos/01a0f40a-56f5-7ef5-b1d1-beeab4e2ca36) has the prompt that built this app. The source is MIT licensed.
+**[Run the appointment booking app on your machine](https://elements.dev/apps/appointment-booking)**
 
-## Run it on your machine
+The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started. Need help? Write to hello@elements.dev.
 
-Use a terminal or VS Code. Both end with your own copy of this app running.
+## Features
 
-### Terminal
+- **Meeting types.** Create meeting types with a length, a buffer and a description. Each meeting type gets its own booking link, and a host can hide one without deleting it.
+- **Weekly hours.** Set the hours for each day of the week in the host's time zone. A guest only sees times inside those hours.
+- **Date overrides.** Close a single date or give it different hours than the weekly schedule.
+- **Booking pages.** A guest picks a day and a time on the host's page and sees every time in a time zone the guest chooses. A time another guest has just taken disappears from the page.
+- **Calendar invites.** The guest receives an email with a calendar file attached when a booking is confirmed, moved or cancelled.
+- **Reschedule and cancel.** A guest moves or cancels a booking from the link in the email. The host does the same from the bookings page.
 
-Paste this into a terminal. It installs Elements, creates your copy of this app and starts it.
+## Elements
 
-macOS and Linux:
+You continue building the appointment booking app with your own AI agent and the Elements tooling.
 
-```bash
-curl -fsSL "https://elements.dev/install?create=slotnook&scaffold=demo-slotnook" | sh
-```
+Elements is a build server, full stack framework, Postgres database and deployment, engineered as one system. This appointment booking app is built with these parts of Elements:
 
-Windows, in PowerShell:
+- **Channels.** A channel tells every open booking page and bookings page when a host's calendar changes, so a taken time leaves the picker.
+- **RPC functions.** The booking page calls server functions to read open times, book, reschedule and cancel.
+- **Jobs and cron.** A background job sends each invite email, and a cron line every five minutes sends a reminder for each booking starting within a day.
+- **Email.** The confirmation, new time, cancellation and reminder emails, each with a calendar file attached.
+- **Sign-in and sessions.** Hosts sign in to manage their meeting types, hours and bookings.
+- **Migrations.** SQL files define the tables, the function that computes open times and the sample hosts and bookings.
 
-```powershell
-irm "https://elements.dev/install.ps1?create=slotnook&scaffold=demo-slotnook" | iex
-```
-
-If Elements is already installed:
-
-```bash
-elements create slotnook -scaffold=elementscode/demo-slotnook
-cd slotnook
-elements start
-```
-
-### VS Code
-
-**1. Install Elements.** In VS Code, choose Terminal › New Terminal from the menu, paste the command for your system and press Enter.
-
-macOS and Linux:
-
-```bash
-curl -fsSL https://elements.dev/install | sh
-```
-
-Windows:
-
-```powershell
-irm https://elements.dev/install.ps1 | iex
-```
-
-**2. Create your copy of this app.** Still in VS Code, open the command palette (Shift+Command+P on a Mac, Ctrl+Shift+P on Windows and Linux), type `new app`, select **Elements: New App** and press Enter. Paste this into the name box and press Enter:
-
-```text
-slotnook -scaffold=elementscode/demo-slotnook
-```
-
-Your copy of this app opens in VS Code with a terminal and Claude Code on the left.
-
-**3. Start your app.** Paste this into that VS Code terminal and press Enter:
-
-```bash
-elements start
-```
-
-Your app opens in VS Code's browser.
-
-The [getting started guide](https://elements.dev/start) shows each step with screenshots. Need help? Write to hello@elements.dev.
-
-## How it's built
-
-Slotnook needed open slots computed from weekly hours and overrides, booking pages that update while a guest is looking, emailed calendar invites, and reminders on a schedule. Each of those is a part of Elements, so the agent spent its 21 minutes on the scheduling itself.
-
-- **Booking pages that update live.** A channel tells every open booking page when a host's calendar changes, so a time another guest just took drops out of the picker on the spot.
-
-- **Booking as a function call.** The booking page calls `@rpc` functions to read open times, book, reschedule and cancel, with types checked from the page to the database. Booking locks the host inside a transaction, so each time goes to exactly one guest.
-
-- **Open times from SQL.** A migration defines meeting types, weekly hours, date overrides and bookings, plus a SQL function that turns them into open start times with buffers. A second migration seeds two consultants in Los Angeles and Berlin with five meeting types and bookings from guests in their own time zones.
-
-- **Invites by email.** Each confirmation, reschedule and cancellation is a background job that sends an email with a calendar file attached, so the guest's calendar follows every change.
-
-- **Reminders on a schedule.** One cron line runs a job every five minutes that sends a reminder for each booking starting within a day.
-
-- **Sessions.** Hosts sign in to manage their meeting types, hours and bookings, and every host action checks that the booking belongs to the signed-in user.
-
-## Why Elements
-
-Elements is an integrated full-stack app framework and a project server. The project server checks the agent's work as it builds: it type-checks the server and browser code, analyzes the program, applies migrations and runs the tests, then reports the results to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.
+The build server checks the agent's work as the agent builds: it type checks the server and browser code, applies migrations and reports each error to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.

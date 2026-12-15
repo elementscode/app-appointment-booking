@@ -268,7 +268,7 @@ function overrideDays(overrides: Override[]): OverrideDay[] {
   private overrideForm: OverrideForm = { date: "", allDay: true, start: "09:00", end: "12:00" },
 )>
   <head>
-    <title>Availability · slotnook</title>
+    <title>Availability · Appointment Booking</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

@@ -206,7 +206,7 @@ async function onCopy(view: TypesView, url: string, id: string) {
   private origin: { value: string } = { value: "" },
 ) oninit={() => origin.value = location.origin}>
   <head>
-    <title>Meeting types · slotnook</title>
+    <title>Meeting types · Appointment Booking</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>
